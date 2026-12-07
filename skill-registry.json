@@ -1,0 +1,227 @@
+{
+  "schemaVersion": "1.0.0",
+  "skills": [
+    {
+      "skillId": "clawWave",
+      "version": "1.0.0",
+      "category": "model",
+      "description": "机械爪开合摆动：先张开、停留、闭合，带预备与跟随",
+      "paramSchema": {
+        "type": "object",
+        "required": ["amplitude", "frequency"],
+        "properties": {
+          "amplitude": { "type": "number", "min": 0, "max": 180, "unit": "deg" },
+          "frequency": { "type": "number", "min": 0.1, "max": 10 },
+          "offset": { "type": "number", "default": 0 },
+          "holdTime": { "type": "number", "min": 0, "max": 3, "default": 0.3 }
+        }
+      },
+      "minDuration": 0.8,
+      "defaultAnticipation": 0.15,
+      "defaultFollowThrough": 0.3,
+      "defaultEasing": "cubicInOut",
+      "producesTracks": [{ "trackIdTemplate": "{skillId}.main" }],
+      "principles": ["anticipation", "followThrough", "slowInOut", "hold"],
+      "guards": { "requiresAnticipation": true, "requiresFollowThrough": true, "allowLinear": false }
+    },
+    {
+      "skillId": "eyeBlink",
+      "version": "1.0.0",
+      "category": "model",
+      "description": "眨眼：快速闭合、短停顿、缓慢睁开，次要动作",
+      "paramSchema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "blinkSpeed": { "type": "number", "min": 0.5, "max": 3, "default": 1 },
+          "minScale": { "type": "number", "min": 0.05, "max": 0.5, "default": 0.1 },
+          "times": { "type": "integer", "min": 1, "max": 5, "default": 1 }
+        }
+      },
+      "minDuration": 0.25,
+      "defaultAnticipation": 0.0,
+      "defaultFollowThrough": 0.05,
+      "defaultEasing": "cubicInOut",
+      "producesTracks": [{ "trackIdTemplate": "{skillId}.main" }],
+      "principles": ["slowInOut", "timing"],
+      "guards": { "requiresAnticipation": false, "requiresFollowThrough": true, "allowLinear": false }
+    },
+    {
+      "skillId": "jumpSquash",
+      "version": "1.0.0",
+      "category": "model",
+      "description": "跳跃+挤压伸展：下蹲预备→起跳拉伸→落地挤压→回弹衰减",
+      "paramSchema": {
+        "type": "object",
+        "required": ["jumpHeight"],
+        "properties": {
+          "jumpHeight": { "type": "number", "min": 0.1, "max": 5 },
+          "squashFactor": { "type": "number", "min": 0.7, "max": 1.0, "default": 0.85 },
+          "stretchFactor": { "type": "number", "min": 1.0, "max": 1.4, "default": 1.12 }
+        }
+      },
+      "minDuration": 1.0,
+      "defaultAnticipation": 0.2,
+      "defaultFollowThrough": 0.3,
+      "defaultEasing": "cubicInOut",
+      "producesTracks": [{ "trackIdTemplate": "{skillId}.main" }],
+      "principles": ["squashStretch", "anticipation", "followThrough", "arc"],
+      "guards": { "requiresAnticipation": true, "requiresFollowThrough": true, "allowLinear": false }
+    },
+    {
+      "skillId": "lineGrow",
+      "version": "1.0.0",
+      "category": "vector",
+      "description": "线条生长：参数化曲线逐点 reveal",
+      "paramSchema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "length": { "type": "number", "min": 0, "max": 1, "default": 1 },
+          "curveSegments": { "type": "integer", "min": 2, "max": 512, "default": 64 },
+          "stagger": { "type": "number", "min": 0, "max": 1, "default": 0 }
+        }
+      },
+      "minDuration": 0.6,
+      "defaultAnticipation": 0.0,
+      "defaultFollowThrough": 0.15,
+      "defaultEasing": "cubicInOut",
+      "producesTracks": [{ "trackIdTemplate": "{skillId}.main" }],
+      "principles": ["slowInOut"],
+      "guards": { "requiresAnticipation": false, "requiresFollowThrough": true, "allowLinear": false }
+    },
+    {
+      "skillId": "surfaceUnfold",
+      "version": "1.0.0",
+      "category": "vector",
+      "description": "曲面展开：绕轴逐段展开",
+      "paramSchema": {
+        "type": "object",
+        "required": ["angle"],
+        "properties": {
+          "unfoldAxis": { "type": "string", "enum": ["x", "y", "z"], "default": "x" },
+          "angle": { "type": "number", "min": 0, "max": 180, "default": 90 },
+          "stagger": { "type": "number", "min": 0, "max": 1, "default": 0.2 }
+        }
+      },
+      "minDuration": 1.2,
+      "defaultAnticipation": 0.1,
+      "defaultFollowThrough": 0.2,
+      "defaultEasing": "cubicInOut",
+      "producesTracks": [{ "trackIdTemplate": "{skillId}.main" }],
+      "principles": ["staging", "slowInOut"],
+      "guards": { "requiresAnticipation": true, "requiresFollowThrough": true, "allowLinear": false }
+    },
+    {
+      "skillId": "partAssemble",
+      "version": "1.0.0",
+      "category": "model",
+      "description": "部件装配：按序从起始位姿补间到目标位姿，错峰",
+      "paramSchema": {
+        "type": "object",
+        "required": ["parts"],
+        "properties": {
+          "parts": { "type": "array" },
+          "order": { "type": "array" },
+          "perPartDuration": { "type": "number", "min": 0.1, "max": 3, "default": 0.4 }
+        }
+      },
+      "minDuration": 0.4,
+      "defaultAnticipation": 0.1,
+      "defaultFollowThrough": 0.2,
+      "defaultEasing": "cubicInOut",
+      "producesTracks": [{ "trackIdTemplate": "{skillId}.main" }],
+      "principles": ["anticipation", "overlap", "timing"],
+      "guards": { "requiresAnticipation": true, "requiresFollowThrough": true, "allowLinear": false }
+    },
+    {
+      "skillId": "cameraOrbit",
+      "version": "1.0.0",
+      "category": "camera",
+      "description": "相机环绕：匀速感慢于主体动作",
+      "paramSchema": {
+        "type": "object",
+        "required": ["radius"],
+        "properties": {
+          "radius": { "type": "number", "min": 0.5, "max": 100, "default": 6 },
+          "height": { "type": "number", "default": 2 },
+          "revolutions": { "type": "number", "min": 0.05, "max": 10, "default": 1 }
+        }
+      },
+      "minDuration": 1.5,
+      "defaultAnticipation": 0.0,
+      "defaultFollowThrough": 0.3,
+      "defaultEasing": "cubicInOut",
+      "producesTracks": [{ "trackIdTemplate": "{skillId}.main" }],
+      "principles": ["slowInOut", "timing"],
+      "guards": { "requiresAnticipation": false, "requiresFollowThrough": true, "allowLinear": false }
+    },
+    {
+      "skillId": "matchCut",
+      "version": "1.0.0",
+      "category": "transition",
+      "description": "匹配剪辑：跨镜头姿态/位置/运动方向连续后切换",
+      "paramSchema": {
+        "type": "object",
+        "required": ["matchedAttrs"],
+        "properties": {
+          "fromShot": { "type": "string" },
+          "toShot": { "type": "string" },
+          "matchedAttrs": { "type": "array" },
+          "tolerance": { "type": "number", "min": 0, "max": 90, "default": 8 }
+        }
+      },
+      "minDuration": 0.2,
+      "defaultAnticipation": 0.0,
+      "defaultFollowThrough": 0.0,
+      "defaultEasing": "cubicInOut",
+      "producesTracks": [{ "trackIdTemplate": "{skillId}.main" }],
+      "principles": ["matchCut"],
+      "guards": { "requiresAnticipation": false, "requiresFollowThrough": false, "allowLinear": false }
+    },
+    {
+      "skillId": "subtitleIn",
+      "version": "1.0.0",
+      "category": "text",
+      "description": "字幕入场：逐字错峰出现，安全框内，与音频锚点对齐",
+      "paramSchema": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "text": { "type": "string" },
+          "charStagger": { "type": "number", "min": 0, "max": 0.5, "default": 0.04 },
+          "exitMode": { "type": "string", "enum": ["fade", "hold", "slide"], "default": "fade" }
+        }
+      },
+      "minDuration": 0.3,
+      "defaultAnticipation": 0.0,
+      "defaultFollowThrough": 0.1,
+      "defaultEasing": "cubicInOut",
+      "producesTracks": [{ "trackIdTemplate": "{skillId}.main" }],
+      "principles": ["timing", "staging"],
+      "guards": { "requiresAnticipation": false, "requiresFollowThrough": true, "allowLinear": false }
+    },
+    {
+      "skillId": "morphTargetSwitch",
+      "version": "1.0.0",
+      "category": "model",
+      "description": "形变目标切换：morphTargetInfluences 权重曲线",
+      "paramSchema": {
+        "type": "object",
+        "required": ["toTarget"],
+        "properties": {
+          "fromTarget": { "type": "string" },
+          "toTarget": { "type": "string" },
+          "weightCurve": { "type": "string", "enum": ["linear", "smooth", "step"], "default": "smooth" }
+        }
+      },
+      "minDuration": 0.5,
+      "defaultAnticipation": 0.0,
+      "defaultFollowThrough": 0.1,
+      "defaultEasing": "cubicInOut",
+      "producesTracks": [{ "trackIdTemplate": "{skillId}.main" }],
+      "principles": ["slowInOut"],
+      "guards": { "requiresAnticipation": false, "requiresFollowThrough": true, "allowLinear": false }
+    }
+  ]
+}

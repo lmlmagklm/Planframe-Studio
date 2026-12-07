@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://planframe.dev/director-plan.schema.json",
+  "title": "DirectorPlan",
+  "description": "导演蓝图：全框架单一事实源。任何与本文档冲突的实现以本文档为准。",
+  "type": "object",
+  "required": ["schemaVersion", "global", "shots", "curves"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "director-plan-v1" },
+    "global": {
+      "type": "object",
+      "required": ["fps", "width", "height", "startTime", "endTime"],
+      "additionalProperties": false,
+      "properties": {
+        "fps": { "type": "number", "minimum": 12, "maximum": 120, "default": 30 },
+        "width": { "type": "integer", "default": 1920 },
+        "height": { "type": "integer", "default": 1080 },
+        "startTime": { "type": "number", "default": 0 },
+        "endTime": { "type": "number" },
+        "bgColor": { "type": "string", "default": "#0b0b0f" },
+        "sampleMode": { "type": "string", "default": "msaa4" },
+        "audio": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "file": { "type": "string" },
+            "volume": { "type": "number", "minimum": 0, "default": 1 },
+            "offset": { "type": "number", "default": 0 },
+            "bpm": { "type": "number" }
+          }
+        },
+        "pacePolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "speedMultiplier": { "type": "number", "default": 1 },
+            "defaultEasing": { "type": "string", "default": "cubicInOut" },
+            "defaultTransition": { "type": "number", "default": 0.4 },
+            "continuityThreshold": { "type": "number", "default": 10 }
+          }
+        },
+        "meta": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string" },
+            "notes": { "type": "string" },
+            "author": { "type": "string" }
+          }
+        }
+      }
+    },
+    "cameras": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "position", "target", "fov"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "type": "string", "enum": ["perspective", "orthographic"], "default": "perspective" },
+          "position": { "$ref": "#/$defs/vec3" },
+          "target": { "$ref": "#/$defs/vec3" },
+          "fov": { "type": "number", "default": 50 },
+          "near": { "type": "number", "default": 0.1 },
+          "far": { "type": "number", "default": 200 }
+        }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "models": { "type": "array", "items": { "$ref": "#/$defs/asset" } },
+        "textures": { "type": "array", "items": { "$ref": "#/$defs/asset" } },
+        "audio": { "type": "array", "items": { "$ref": "#/$defs/asset" } },
+        "fonts": { "type": "array", "items": { "$ref": "#/$defs/asset" } }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "tStart", "tEnd", "duration", "camera"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "tStart": { "type": "number" },
+          "tEnd": { "type": "number" },
+          "duration": { "type": "number" },
+          "purpose": { "type": "string" },
+          "camera": {
+            "type": "object",
+            "required": ["cameraId"],
+            "additionalProperties": false,
+            "properties": {
+              "cameraId": { "type": "string" },
+              "override": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "position": { "$ref": "#/$defs/vec3" },
+                  "target": { "$ref": "#/$defs/vec3" },
+                  "fov": { "type": "number" }
+                }
+              }
+            }
+          },
+          "pace": { "type": "string", "enum": ["slow", "normal", "fast"], "default": "normal" },
+          "hold": { "type": "number", "default": 0 },
+          "motionBlur": { "type": "boolean", "default": false },
+          "inTransition": { "$ref": "#/$defs/transition" },
+          "outTransition": { "$ref": "#/$defs/transition" },
+          "activeElements": { "type": "array", "items": { "type": "string" }, "default": [] },
+          "deactiveElements": { "type": "array", "items": { "type": "string" }, "default": [] },
+          "audioCues": {
+            "type": "array",
+            "default": [],
+            "items": {
+              "type": "object",
+              "required": ["t", "type"],
+              "additionalProperties": false,
+              "properties": {
+                "t": { "type": "number" },
+                "text": { "type": "string", "default": "" },
+                "bindAction": { "type": "string" },
+                "offset": { "type": "number", "default": 0 },
+                "type": { "type": "string", "enum": ["dialogue", "sfx", "beat"] }
+              }
+            }
+          },
+          "storyboardNote": { "type": "string", "default": "" },
+          "intentOverride": { "type": "string", "default": "" }
+        }
+      }
+    },
+    "curves": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/curve" }
+    },
+    "skillInstances": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["id", "skillId", "span", "params"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "skillId": { "type": "string" },
+          "span": {
+            "type": "object",
+            "required": ["tStart", "tEnd"],
+            "additionalProperties": false,
+            "properties": {
+              "tStart": { "type": "number" },
+              "tEnd": { "type": "number" }
+            }
+          },
+          "params": { "type": "object" },
+          "inputContract": { "$ref": "#/$defs/contract" },
+          "outputContract": { "$ref": "#/$defs/contract" },
+          "minDuration": { "type": "number" },
+          "anticipation": { "type": "number" },
+          "followThrough": { "type": "number" },
+          "easing": { "type": "string", "default": "cubicInOut" },
+          "affectsTracks": { "type": "array", "items": { "type": "string" }, "default": [] },
+          "target": { "type": "string" },
+          "intentOverride": { "type": "string", "default": "" }
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["fromShot", "toShot", "type", "tStart", "duration"],
+        "additionalProperties": false,
+        "properties": {
+          "fromShot": { "type": "string" },
+          "toShot": { "type": "string" },
+          "type": { "type": "string", "enum": ["hardCut", "fade", "maskTransition", "matchCut", "morph"] },
+          "tStart": { "type": "number" },
+          "duration": { "type": "number" },
+          "matchedAttrs": { "type": "array", "items": { "type": "string" }, "default": [] },
+          "params": { "type": "object" }
+        }
+      }
+    },
+    "subtitles": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["tStart", "tEnd", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "tStart": { "type": "number" },
+          "tEnd": { "type": "number" },
+          "text": { "type": "string" },
+          "style": { "type": "string" },
+          "position": { "type": "string", "default": "bottom-safe" }
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "generatedBy": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "planVersion": { "type": "integer" }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "asset": {
+      "type": "object",
+      "required": ["id", "src"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "src": { "type": "string" },
+        "preload": { "type": "boolean", "default": true }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "required": ["type", "duration"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "enum": ["hardCut", "fade", "maskTransition", "matchCut", "morph"] },
+        "duration": { "type": "number" },
+        "params": { "type": "object" }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "startValue": { "type": "number" },
+        "endValue": { "type": "number" },
+        "attrs": { "type": "array", "items": { "type": "string" } },
+        "range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "tolerance": { "type": "number", "default": 0 }
+      }
+    },
+    "curve": {
+      "type": "object",
+      "required": ["trackId", "targetPath", "keyframes"],
+      "additionalProperties": false,
+      "properties": {
+        "trackId": { "type": "string" },
+        "targetPath": { "type": "string" },
+        "enabled": { "type": "boolean", "default": true },
+        "unit": { "type": "string" },
+        "valueRange": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["t", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "t": { "type": "number" },
+              "value": { "type": "number" },
+              "inTangent": { "$ref": "#/$defs/tangent", "default": [0, 0] },
+              "outTangent": { "$ref": "#/$defs/tangent", "default": [0, 0] },
+              "easing": { "type": "string" }
+            }
+          }
+        },
+        "postProcess": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "loop": { "type": "string", "enum": ["none", "loop", "pingpong"], "default": "none" },
+            "noise": {
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "properties": {
+                "amplitude": { "type": "number" },
+                "frequency": { "type": "number" }
+              }
+            },
+            "offset": { "type": "number", "default": 0 }
+          }
+        },
+        "defaultEasing": { "type": "string", "default": "bezier" },
+        "ownerSkill": { "type": "string" }
+      }
+    },
+    "tangent": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+  }
+}

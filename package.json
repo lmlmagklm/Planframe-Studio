@@ -1,0 +1,36 @@
+{
+  "name": "planframe-studio",
+  "version": "0.4.0",
+  "description": "Code-driven 3D animation framework: DirectorPlan (data contract) + skill contracts + F-Curve evaluation + four serial gates + deterministic offline rendering. TypeScript + Three.js.",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./dsl": "./src/dsl/index.ts"
+  },
+  "bin": {
+    "planframe": "./cli/main.ts",
+    "code3d": "./cli/main.ts"
+  },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "planframe": "tsx cli/main.ts",
+    "code3d": "tsx cli/main.ts"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/three": "^0.170.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": { "optional": true }
+  }
+}

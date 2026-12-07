@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectName": "Planframe Studio",
+  "purpose": "代码驱动 3D 矢量 + glTF 模型动画框架；含 F-Curve 曲线编辑、分镜规划、AI DirectorPlan 规划层",
+  "lastUpdated": "2026-12-05",
+  "mode": "web-primary",
+  "modes": {
+    "web-primary": {
+      "description": "Web 主栈：浏览器预览 + 无头离线渲染",
+      "renderer": {
+        "main": "threejs",
+        "api": "webgl2",
+        "allowWebGPU": true,
+        "assetFormat": "glb",
+        "offlineRenderer": "playwright",
+        "fallbackRenderer": "blender",
+        "coordinateSystem": "right-handed"
+      },
+      "animation": {
+        "curveLib": "theatrejs",
+        "curveMathLib": "dollycurve",
+        "executor": "custom-t-evaluator",
+        "executorMode": "interpreted",
+        "enablePrecompile": false,
+        "masterClock": "single",
+        "planSchema": "director-plan-v1",
+        "skillContract": "enabled"
+      },
+      "script": {
+        "lang": "typescript",
+        "dslPackage": "@planframe/dsl",
+        "aiOutputPriority": ["directorPlan", "tsCode"]
+      },
+      "video": {
+        "encoder": "ffmpeg",
+        "container": "mp4",
+        "videoCodec": "h264",
+        "postEditTool": "davinci-resolve",
+        "subtitleBurnIn": true
+      },
+      "assets": {
+        "modelProcess": "gltf-transform",
+        "modelValidate": "gltf-validator",
+        "audioEdit": "wav",
+        "audioDeliver": "mp3"
+      }
+    },
+    "blender-render": {
+      "description": "高画质离线：Plan 导出 Blender Python（规划中）",
+      "renderer": { "main": "blender-eevee", "optional": "blender-cycles", "assetFormat": "glb" },
+      "animation": { "executor": "blender-python-exporter", "planSchema": "director-plan-v1" },
+      "video": { "encoder": "ffmpeg", "container": "mp4" }
+    },
+    "bevy-native": {
+      "description": "独立桌面：Rust + wgpu（长期路线）",
+      "renderer": { "main": "bevy", "api": "wgpu", "assetFormat": "glb" },
+      "animation": { "curveEditor": "egui", "executor": "bevy-system", "scriptLang": "rust-or-lua" },
+      "video": { "encoder": "ffmpeg" }
+    }
+  },
+  "rules": {
+    "agentMustReadThisFirst": true,
+    "forbidArbitraryBackendSwap": true,
+    "requireChangeLogOnModeSwitch": true,
+    "conflictMustReportBeforeProceed": true
+  },
+  "forbidden": [
+    "babylon-as-primary",
+    "blender-as-runtime-kernel",
+    "fbx-in-runtime",
+    "cloud-only-rendering",
+    "setTimeout-based-animation-timeline"
+  ]
+}
